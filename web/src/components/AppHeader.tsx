@@ -15,7 +15,7 @@ export function Logo({ badge }: { badge?: ReactNode }) {
   );
 }
 
-export function AppHeader({ right, badge }: { right?: ReactNode; badge?: ReactNode }) {
+export function AppHeader({ right, badge, scope }: { right?: ReactNode; badge?: ReactNode; scope?: string }) {
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 4)
@@ -30,7 +30,15 @@ export function AppHeader({ right, badge }: { right?: ReactNode; badge?: ReactNo
     <header className="app-header sticky top-0 z-50" data-scrolled={scrolled || undefined}>
       <div className="container-page">
         <div className="flex h-[var(--header-h)] items-center justify-between gap-4">
-          <Logo badge={apple ? badge : undefined} />
+          <div className="flex min-w-0 items-center gap-2">
+            <Logo badge={apple ? badge : undefined} />
+            {scope && (
+              <>
+                <span className="logo-text text-secondary/40" aria-hidden="true">/</span>
+                <span className="logo-text truncate py-0.5 text-ink" title={scope}>{scope}</span>
+              </>
+            )}
+          </div>
           {back}
         </div>
       </div>
