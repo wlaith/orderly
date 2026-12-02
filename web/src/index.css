@@ -55,6 +55,7 @@
 }
 
 @layer utilities {
+    .container-page { @apply mx-auto w-full max-w-[1040px] px-6 sm:px-8; }
     .container-app { @apply mx-auto w-full max-w-[1280px] px-6 sm:px-12 lg:px-20 xl:px-24; }
 
     .text-poster {

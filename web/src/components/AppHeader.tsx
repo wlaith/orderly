@@ -15,7 +15,7 @@ export function Logo({ badge }: { badge?: ReactNode }) {
   );
 }
 
-export function AppHeader({ right, width, badge }: { right?: ReactNode; width?: number; badge?: ReactNode }) {
+export function AppHeader({ right, badge }: { right?: ReactNode; badge?: ReactNode }) {
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 4)
@@ -28,8 +28,8 @@ export function AppHeader({ right, width, badge }: { right?: ReactNode; width?: 
   const back = right ?? (signedIn && host ? <a href="/dashboard" className="btn btn-ghost inline-flex min-h-touch items-center px-3 text-[15px] font-medium">Your line</a> : undefined)
   return (
     <header className="app-header sticky top-0 z-50" data-scrolled={scrolled || undefined}>
-      <div className="container-app">
-        <div className="mx-auto flex h-[var(--header-h)] items-center justify-between gap-4" style={apple && width ? { maxWidth: width } : undefined}>
+      <div className="container-page">
+        <div className="flex h-[var(--header-h)] items-center justify-between gap-4">
           <Logo badge={apple ? badge : undefined} />
           {back}
         </div>

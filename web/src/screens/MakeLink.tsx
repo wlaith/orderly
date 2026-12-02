@@ -116,7 +116,7 @@ export function MakeLink({ host, initialSlug, initialTopic = '', saveMode = 'ok'
       />
 
       {/* Content sits on the optical centre of the viewport on desktop, top-aligned on phones */}
-      <main className="container-app flex flex-1 items-start py-10 sm:py-16 lg:items-center lg:pb-28 lg:pt-14">
+      <main className="container-page flex flex-1 items-start py-10 sm:py-16 lg:items-center lg:pb-28 lg:pt-14">
         <h1 className="sr-only">Make your link</h1>
 
         <div className="grid w-full items-center gap-14 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-16 xl:gap-24">

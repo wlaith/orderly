@@ -87,7 +87,6 @@ export function YoureInLine({ ticket, status, movedUp, stale, issueKey, onLeave,
   return (
     <div className="flex min-h-dvh flex-col bg-surface-warm">
       <AppHeader
-        width={380}
         right={
           <PlaceChip
             text={status === 'reaching' ? 'Reaching you now' : status === 'done' ? 'Done' : status === 'left' ? 'Left the line' : ticket.place === 1 ? "You're next" : `You're ${ordinal(ticket.place)}`}
@@ -99,7 +98,7 @@ export function YoureInLine({ ticket, status, movedUp, stale, issueKey, onLeave,
         {announce}
       </p>
 
-      <main className="container-app flex flex-1 flex-col items-center py-8 sm:py-14">
+      <main className="container-page flex flex-1 flex-col items-center py-8 sm:py-14">
         <h1 className="sr-only">Your ticket</h1>
 
         <Ticket {...ticket} status={status} movedUp={movedUp} preset={preset} issueKey={issueKey} />

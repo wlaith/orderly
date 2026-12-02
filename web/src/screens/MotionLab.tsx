@@ -158,7 +158,7 @@ export function MotionLab() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-canvas">
-      <AppHeader width={1100} />
+      <AppHeader />
       <main className="container-app flex-1 py-10 sm:py-14">
         <div className="mx-auto max-w-[1100px]">
           <p className="t-label text-secondary">Ticket · interaction design</p>
