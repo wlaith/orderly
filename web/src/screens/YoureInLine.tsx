@@ -98,7 +98,7 @@ export function YoureInLine({ ticket, status, movedUp, stale, issueKey, onLeave,
         {announce}
       </p>
 
-      <main className="container-page flex flex-1 flex-col items-center py-8 sm:py-14">
+      <main id="main" className="container-page flex flex-1 flex-col items-center py-8 sm:py-14">
         <h1 className="sr-only">Your ticket</h1>
 
         <Ticket {...ticket} status={status} movedUp={movedUp} preset={preset} issueKey={issueKey} />
