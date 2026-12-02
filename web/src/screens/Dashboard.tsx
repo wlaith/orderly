@@ -54,13 +54,9 @@ export function Dashboard({ justCreated, onViewPage, onSignOut }: { justCreated:
 
       <main id="main" className="container-page flex-1 py-10 sm:py-14">
         <div>
-          {/* Title + count */}
-          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-            <h1 className="text-poster text-ink">Your line</h1>
-            <p className="pb-1.5 text-[17px] text-secondary" aria-live="polite">
-              {waiting === 0 ? 'No one waiting' : `${waiting} ${waiting === 1 ? 'person' : 'people'} waiting`}
-            </p>
-          </div>
+          <h1 className="text-poster text-ink" aria-live="polite">
+            {waiting === 0 ? 'No one waiting' : `${waiting} ${waiting === 1 ? 'person' : 'people'} waiting`}
+          </h1>
 
           {/* Link */}
           <section aria-label="Your link" className="card link-bar mt-6 p-2 pl-5">
