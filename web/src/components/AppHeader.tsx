@@ -28,6 +28,9 @@ export function AppHeader({ right, badge, scope }: { right?: ReactNode; badge?: 
   const back = right ?? (signedIn && host ? <a href="/dashboard" className="btn btn-ghost inline-flex min-h-touch items-center px-3 text-[15px] font-medium">Your line</a> : undefined)
   return (
     <header className="app-header sticky top-0 z-50" data-scrolled={scrolled || undefined}>
+      <a href="#main" className="sr-only rounded-btn bg-white px-4 py-2 text-[15px] font-medium text-ink shadow-card focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-10">
+        Skip to content
+      </a>
       <div className="container-page">
         <div className="flex h-[var(--header-h)] items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-2">
@@ -94,6 +97,8 @@ export function AccountMenu({ name, email, link, onViewPage, onSignOut }: { name
       const i = els.indexOf(document.activeElement as HTMLElement)
       if (e.key === 'Escape') { setOpen(false); btn.current?.focus() }
       if (e.key === 'ArrowDown') { e.preventDefault(); els[(i + 1) % els.length]?.focus() }
+      if (e.key === 'Home') { e.preventDefault(); els[0]?.focus() }
+      if (e.key === 'End') { e.preventDefault(); els[els.length - 1]?.focus() }
       if (e.key === 'ArrowUp') { e.preventDefault(); els[(i - 1 + els.length) % els.length]?.focus() }
       if (e.key === 'Tab') setOpen(false)
     }
@@ -102,7 +107,7 @@ export function AccountMenu({ name, email, link, onViewPage, onSignOut }: { name
   }, [open])
 
   return (
-    <div ref={wrap} className="relative -mr-1.5">
+    <div ref={wrap} className="relative -mr-2">
       <button
         ref={btn}
         type="button"
@@ -110,9 +115,12 @@ export function AccountMenu({ name, email, link, onViewPage, onSignOut }: { name
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Account, ${name}`}
-        className="grid h-11 w-11 place-items-center rounded-full"
+        className="group inline-flex h-11 items-center gap-1 rounded-full pl-1.5 pr-2"
       >
         <span className={`avatar grid h-8 w-8 place-items-center rounded-full text-[13px] font-semibold transition-shadow ${open ? 'ring-2 ring-accent ring-offset-2 ring-offset-canvas' : ''}`}>{initials}</span>
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`text-secondary transition-transform duration-200 group-hover:text-ink ${open ? 'rotate-180' : ''}`}>
+          <path d="M3 4.5 6 7.5 9 4.5" />
+        </svg>
       </button>
       {open && (
         <div role="menu" aria-label="Account" className="menu-pop fade-in absolute right-0 top-[calc(100%+6px)] w-[260px] overflow-hidden rounded-[14px] bg-white p-1.5 text-ink">

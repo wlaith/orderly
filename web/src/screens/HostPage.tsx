@@ -71,7 +71,7 @@ export function HostPage({ onTaken, onSeeTicket }: { onTaken: () => void; onSeeT
   return (
     <div className="flex min-h-dvh flex-col bg-canvas">
       <AppHeader right={inLine ? <PlaceChip text={placeOf(myTicket!.id) === 1 ? "You're next" : `You're ${ordinal(placeOf(myTicket!.id))}`} /> : undefined} />
-      <main className="container-page flex-1 py-8 sm:py-14">
+      <main id="main" className="container-page flex-1 py-8 sm:py-14">
         <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:gap-16">
           {/* Who + how many */}
           <div className="lg:sticky lg:top-[96px]">

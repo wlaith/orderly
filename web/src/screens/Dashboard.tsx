@@ -52,7 +52,7 @@ export function Dashboard({ justCreated, onViewPage, onSignOut }: { justCreated:
         }
       />
 
-      <main className="container-page flex-1 py-10 sm:py-14">
+      <main id="main" className="container-page flex-1 py-10 sm:py-14">
         <div>
           {/* Title + count */}
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
