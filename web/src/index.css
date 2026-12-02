@@ -1,4 +1,6 @@
-@import '@fontsource-variable/geist';
+@import '@fontsource/aileron/latin-400.css';
+@import '@fontsource/aileron/latin-600.css';
+@import '@fontsource/aileron/latin-700.css';
 @import '@fontsource-variable/geist-mono';
 @import './themes.css';
 

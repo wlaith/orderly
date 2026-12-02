@@ -48,7 +48,8 @@ export function page(o: PageOpts, body: Raw): string {
 <meta name="description" content="${description}">
 <meta name="theme-color" content="#faf8f4">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/static/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/aileron-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/aileron-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
