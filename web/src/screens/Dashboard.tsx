@@ -46,15 +46,14 @@ export function Dashboard({ justCreated, onViewPage, onSignOut }: { justCreated:
   return (
     <div className="flex min-h-dvh flex-col bg-canvas">
       <AppHeader
-        width={760}
         badge={<LineBadge count={line.length} />}
         right={
           <AccountMenu name={host.name} email={host.email} link={url} onViewPage={onViewPage} onSignOut={onSignOut} />
         }
       />
 
-      <main className="container-app flex-1 py-10 sm:py-14">
-        <div className="mx-auto max-w-[760px]">
+      <main className="container-page flex-1 py-10 sm:py-14">
+        <div>
           {/* Title + count */}
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
             <h1 className="text-poster text-ink">Your line</h1>

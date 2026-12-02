@@ -37,7 +37,7 @@ export function TicketScreen({ onBackToPage }: { onBackToPage: () => void }) {
 
   if (!myTicket || !host) {
     return (
-      <div className="container-app py-20 text-center">
+      <div className="container-page py-20 text-center">
         <p className="text-[17px]">You don't have a ticket on this device yet.</p>
         <button type="button" className="mt-4 underline" onClick={onBackToPage}>
           Open the host's page

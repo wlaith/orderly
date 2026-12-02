@@ -67,7 +67,7 @@ function Screens() {
 
 function NotFound() {
   return (
-    <div className="container-app py-24 text-center">
+    <div className="container-page py-24 text-center">
       <h1 className="text-poster">Nothing here</h1>
       <p className="mt-3 text-[17px] text-secondary">This link doesn't lead to a line. Check the address, or ask for a fresh link.</p>
       <button type="button" className="btn btn-ghost mt-6 min-h-touch px-3 underline" onClick={() => go('welcome')}>Go to Orderly</button>
