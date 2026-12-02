@@ -1,7 +1,7 @@
 import { Icon, IconTile, CONTACT_ICON } from '../components/Icon'
 
 import { useEffect, useRef, useState } from 'react'
-import { AccountMenu, AppHeader, LineBadge } from '../components/AppHeader'
+import { AccountMenu, AppHeader } from '../components/AppHeader'
 import { TicketRow, TicketShell } from '../components/TicketShell'
 
 import { CopyButton, ShareButton } from '../components/CopyButton'
@@ -46,7 +46,7 @@ export function Dashboard({ justCreated, onViewPage, onSignOut }: { justCreated:
   return (
     <div className="flex min-h-dvh flex-col bg-canvas">
       <AppHeader
-        badge={<LineBadge count={line.length} />}
+        scope={host.name}
         right={
           <AccountMenu name={host.name} email={host.email} link={url} onViewPage={onViewPage} onSignOut={onSignOut} />
         }
