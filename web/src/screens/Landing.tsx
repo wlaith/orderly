@@ -254,7 +254,7 @@ function HeroFlip({ onStart, busy }: { onStart: () => void; busy: boolean }) {
         </div>
         <div>
           <h1 className="text-[clamp(38px,4.6vw,60px)] font-semibold leading-[1.02] tracking-[-0.045em] [text-wrap:balance]">A line for your time. One link to share.</h1>
-          <p className="mt-5 text-[18px] leading-[1.5] text-white/70">People take a ticket in seconds and always see their place. You reach them in WhatsApp, Telegram, Signal, a call or email — whatever they chose.</p>
+          <p className="mt-5 text-[18px] leading-[1.5] text-white/70">People take a ticket in seconds and always see their place. You reach them in WhatsApp, Telegram, Signal, a call or email, whatever they chose.</p>
           <div className="mt-8 flex flex-wrap gap-2">
             <button type="button" onClick={onStart} disabled={busy} className="inline-flex min-h-[52px] items-center gap-2.5 rounded-[8px] bg-accent px-6 text-[17px] font-medium text-on-accent disabled:opacity-60"><Icon name="person" bare />Get your link</button>
             <button type="button" onClick={() => document.getElementById('how')?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth' })} className="min-h-[52px] rounded-[8px] px-5 text-[17px] text-white/80 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.2)] hover:text-white">How it works</button>

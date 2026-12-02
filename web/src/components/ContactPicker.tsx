@@ -93,9 +93,11 @@ export const ContactPicker = forwardRef<
             <span className="font-semibold">{value.trim()}</span>
           </p>
         ) : (
-          cfg.hint && <p className="text-secondary">{cfg.hint}</p>
+          <>
+            {cfg.hint && <p className="text-secondary">{cfg.hint}</p>}
+            <p className="text-secondary">{host} will see this to reach you.</p>
+          </>
         )}
-        <p className="text-secondary">{host} will see this to reach you.</p>
       </div>
     </fieldset>
   );
