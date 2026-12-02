@@ -1,11 +1,13 @@
-@font-face { font-family: 'Geist Variable'; src: url('/static/fonts/geist.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Aileron'; src: url('/static/fonts/aileron-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Aileron'; src: url('/static/fonts/aileron-600.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Aileron'; src: url('/static/fonts/aileron-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
 
 :root {
     --bg: #faf8f4; --surface: #fff; --ink: #3f000d; --ink-2: #6b625a; --line: #e7e1d8; --tint: #ffd8cc;
   --accent: #ff4d2e; --accent-2: #ff6a4d; --on-accent: #3f000d; --link: #c7361a;
   --danger: #b3261e; --success: #0e6e62;
   --focus: rgba(63, 0, 13, 0.6);
-  --font: 'Geist Variable', Geist, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font: Aileron, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --mono: 'SF Mono', ui-monospace, Menlo, monospace;
   --shade: inset 0 -9px 13.7px rgba(0, 0, 0, 0.06), inset 0 4px 6.3px rgba(255, 255, 255, 0.25);
   --field-ring: inset 0 0 0 1px rgba(0, 0, 0, 0.14);

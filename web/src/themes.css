@@ -15,9 +15,9 @@
   --selection-bg: rgba(255, 77, 46, 0.28);
   --selection-ink: inherit;
 
-  --font-sans: 'Geist Variable', Geist, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-sans: Aileron, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --font-mono: 'SF Mono', ui-monospace, Menlo, 'Geist Mono Variable', monospace;
-  --font-display: 'Geist Variable', Geist, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-display: Aileron, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --display-stretch: 100%;
   --display-weight: 600;
   --display-transform: none;
