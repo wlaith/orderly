@@ -4,10 +4,10 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { AppHeader, PlaceChip } from '../components/AppHeader'
 import { Button } from '../components/Button'
 import { ContactPicker, validateContact } from '../components/ContactPicker'
-import { HostCard } from '../components/HostCard'
+import { Avatar } from '../components/HostCard'
 import { TextField } from '../components/TextField'
-import { ordinal, type ContactType } from '../components/Ticket'
-import { firstName, useStore } from '../lib/store'
+import { Ticket, ordinal, type ContactType } from '../components/Ticket'
+import { firstName, maskContact, useStore } from '../lib/store'
 
 const TOPIC_MAX = 120
 
@@ -68,122 +68,134 @@ export function HostPage({ onTaken, onSeeTicket }: { onTaken: () => void; onSeeT
     }, 900)
   }
 
+  const now = new Date()
+  const youFull = name.trim()
+  const preview = (
+    <Ticket
+      number={waiting + 1}
+      place={waiting + 1}
+      waited="0 min"
+      requester={{ first: firstName(youFull) || 'You', full: youFull || 'Your name' }}
+      host={{ first: hostFirst, full: host.name, slug: host.slug }}
+      topic={topic.trim() || 'What you’d like to ask'}
+      contact={{ type, display: contact.trim() ? maskContact(type, contact) : '…' }}
+      takenAt={{
+        time: now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
+        date: now.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', ''),
+      }}
+    />
+  )
+
   return (
     <div className="flex min-h-dvh flex-col bg-canvas">
       <AppHeader right={inLine ? <PlaceChip text={placeOf(myTicket!.id) === 1 ? "You're next" : `You're ${ordinal(placeOf(myTicket!.id))}`} /> : undefined} />
-      <main id="main" className="container-page flex-1 py-8 sm:py-14">
-        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:gap-16">
-          {/* Who + how many */}
-          <div className="lg:sticky lg:top-[96px]">
-            <HostCard
-              name={host.name}
-              topic={host.topic}
-              size="lg"
-              footer={
-                !inLine ? (
-                  <div className="flex items-end justify-between gap-3">
-                    <div>
-                      <p className="t-label opacity-80">You'd be</p>
-                      <p className="display mt-1 text-[56px] leading-[0.85]">{ordinal(waiting + 1)}</p>
-                    </div>
-                    <p className="pb-1 text-right text-[15px] font-medium opacity-90">{waiting === 0 ? 'No one waiting' : `${waiting} ahead of you`}</p>
-                  </div>
-                ) : undefined
-              }
-            />
-            <p className={`mt-6 text-[17px] text-ink ${!inLine ? 'sr-only' : ''}`} aria-live="polite">
-              {waiting === 0 ? (
-                <>
-                  <span className="font-semibold">No one waiting.</span> <span className="text-secondary">You'd be next.</span>
-                </>
-              ) : (
-                <>
-                  <span className="font-semibold">
-                    {waiting} {waiting === 1 ? 'person' : 'people'} waiting.
-                  </span>{' '}
-                  <span className="text-secondary">You'd be {ordinal(waiting + 1)}.</span>
-                </>
-              )}
-            </p>
-          </div>
-
-          {/* Form, or the way back to your ticket */}
-          {inLine ? (
-            <div className="card fade-in p-6">
-              <p className="display text-[40px] leading-none">You're {ordinal(placeOf(myTicket!.id))}</p>
-              <p className="mt-3 text-[16px] text-secondary">You're already in {hostFirst}'s line on this device. Your ticket has your place and how you'll be reached.</p>
-              <Button size="lg" className="mt-6 w-full" onClick={onSeeTicket}>
-                <Icon name="ticket" />
-                See your ticket
-              </Button>
+      <main id="main" className="mx-auto w-full max-w-[1112px] flex-1 px-6 py-8 sm:px-8 sm:py-14">
+        <div className="grid items-start gap-10 lg:grid-cols-[360px_minmax(0,640px)] lg:justify-between lg:gap-12">
+          <div className="w-full max-w-[360px] justify-self-center lg:justify-self-start">
+            <div className="flex items-center gap-3">
+              <Avatar name={host.name} size={40} />
+              <p className="min-w-0 truncate text-[15px] font-medium">{host.name}</p>
             </div>
-          ) : (
-            <form onSubmit={submit} noValidate className="space-y-6">
-              <h1 className="text-poster !text-[clamp(28px,1vw+22px,36px)]">Get in {hostFirst}'s line</h1>
-              <TextField
-                ref={refs.topic}
-                label="What's it about?"
-                value={topic}
-                onChange={(v) => {
-                  setTopic(v)
-                  if (errors.topic) setErrors({ ...errors, topic: undefined })
-                }}
-                maxChars={TOPIC_MAX}
-                placeholder="Review my CV before an interview"
-                error={errors.topic}
-              />
-              <TextField
-                ref={refs.link}
-                label="Link"
-                optional
-                type="url"
-                inputMode="url"
-                autoCapitalize="none"
-                value={link}
-                onChange={(v) => {
-                  setLink(v)
-                  if (errors.link) setErrors({ ...errors, link: undefined })
-                }}
-                placeholder="https://"
-                hint={`A doc, repo or post ${hostFirst} should look at.`}
-                error={errors.link}
-              />
-              <TextField
-                ref={refs.name}
-                label="Your name"
-                autoComplete="name"
-                value={name}
-                onChange={(v) => {
-                  setName(v)
-                  if (errors.name) setErrors({ ...errors, name: undefined })
-                }}
-                error={errors.name}
-              />
-              <ContactPicker
-                ref={refs.contact}
-                host={hostFirst}
-                type={type}
-                value={contact}
-                onType={(t) => {
-                  setType(t)
-                  setContact('')
-                  setErrors({ ...errors, contact: undefined })
-                }}
-                onValue={(v) => {
-                  setContact(v)
-                  if (errors.contact) setErrors({ ...errors, contact: undefined })
-                }}
-                error={errors.contact}
-              />
+            <h1 className="text-poster mt-5 !text-[clamp(28px,1vw+22px,36px)]">Get in {hostFirst}'s line</h1>
+            {host.topic.trim() && <p className="mt-2 text-[17px] text-secondary [text-wrap:balance]">Taking questions about {host.topic.trim()}</p>}
 
-              <div key={shake} className={shake ? 'shake' : ''}>
-                <Button type="submit" size="lg" busy={busy} className="w-full">
-                  <Icon name="ticket" />
-                  Take a ticket
-                </Button>
-                <p className="mt-3 text-center text-body-sm text-secondary">You'll get a ticket with your place in line.</p>
+            <dl className="mt-6 grid grid-cols-2 gap-3">
+              <div>
+                <dt className="t-label text-secondary">Waiting</dt>
+                <dd className="display mt-1 text-[32px] leading-none tabular-nums">{waiting}</dd>
               </div>
-            </form>
+              <div>
+                <dt className="t-label text-secondary">{inLine ? "You're" : "You'd be"}</dt>
+                <dd className="display mt-1 text-[32px] leading-none tabular-nums">{ordinal(inLine ? placeOf(myTicket!.id) : waiting + 1)}</dd>
+              </div>
+            </dl>
+            <p className="sr-only" aria-live="polite">
+              {waiting === 0 ? 'No one waiting.' : `${waiting} ${waiting === 1 ? 'person' : 'people'} waiting.`}
+            </p>
+
+            <div className="mt-8">
+              {/* Form, or the way back to your ticket */}
+              {inLine ? (
+                <div className="card fade-in p-6">
+                  <p className="text-[16px] text-secondary">You're already in {hostFirst}'s line on this device. Your ticket has your place and how you'll be reached.</p>
+                  <Button size="lg" className="mt-6 w-full" onClick={onSeeTicket}>
+                    <Icon name="ticket" />
+                    See your ticket
+                  </Button>
+                </div>
+              ) : (
+                <form onSubmit={submit} noValidate className="space-y-6">
+                  <TextField
+                    ref={refs.topic}
+                    label="What's it about?"
+                    value={topic}
+                    onChange={(v) => {
+                      setTopic(v)
+                      if (errors.topic) setErrors({ ...errors, topic: undefined })
+                    }}
+                    maxChars={TOPIC_MAX}
+                    placeholder="Review my CV before an interview"
+                    error={errors.topic}
+                  />
+                  <TextField
+                    ref={refs.link}
+                    label="Link"
+                    optional
+                    type="url"
+                    inputMode="url"
+                    autoCapitalize="none"
+                    value={link}
+                    onChange={(v) => {
+                      setLink(v)
+                      if (errors.link) setErrors({ ...errors, link: undefined })
+                    }}
+                    placeholder="https://"
+                    hint={`A doc, repo or post ${hostFirst} should look at.`}
+                    error={errors.link}
+                  />
+                  <TextField
+                    ref={refs.name}
+                    label="Your name"
+                    autoComplete="name"
+                    value={name}
+                    onChange={(v) => {
+                      setName(v)
+                      if (errors.name) setErrors({ ...errors, name: undefined })
+                    }}
+                    error={errors.name}
+                  />
+                  <ContactPicker
+                    ref={refs.contact}
+                    host={hostFirst}
+                    type={type}
+                    value={contact}
+                    onType={(t) => {
+                      setType(t)
+                      setContact('')
+                      setErrors({ ...errors, contact: undefined })
+                    }}
+                    onValue={(v) => {
+                      setContact(v)
+                      if (errors.contact) setErrors({ ...errors, contact: undefined })
+                    }}
+                    error={errors.contact}
+                  />
+
+                  <div key={shake} className={shake ? 'shake' : ''}>
+                    <Button type="submit" size="lg" busy={busy} className="w-full">
+                      <Icon name="ticket" />
+                      Take a ticket
+                    </Button>
+                    <p className="mt-3 text-center text-body-sm text-secondary">You'll get a ticket with your place in line.</p>
+                  </div>
+                </form>
+              )}
+            </div>
+          </div>
+          {!inLine && (
+            <aside aria-hidden="true" inert className="sticky top-[96px] hidden min-h-[600px] items-center justify-center rounded-[var(--r-card)] bg-wash px-10 py-12 lg:flex">
+              {preview}
+            </aside>
           )}
         </div>
       </main>
