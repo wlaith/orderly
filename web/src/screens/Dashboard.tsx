@@ -2,7 +2,8 @@ import { Icon, IconTile, CONTACT_ICON } from '../components/Icon'
 
 import { useEffect, useRef, useState } from 'react'
 import { AccountMenu, AppHeader } from '../components/AppHeader'
-import { TicketRow, TicketShell } from '../components/TicketShell'
+import { TicketShell } from '../components/TicketShell'
+import { QueueTable } from '../components/QueueTable'
 
 import { CopyButton, ShareButton } from '../components/CopyButton'
 
@@ -10,7 +11,7 @@ import { StatusLine } from '../components/StatusLine'
 import { TicketColors } from '../components/TicketColors'
 import { LINK_HOST } from '../lib/slug'
 import { withViewTransition, haptic } from '../lib/motion'
-import { firstName, maskContact, useStore, waitedText, type LineTicket } from '../lib/store'
+import { firstName, maskContact, safeHref, useStore, waitedText, type LineTicket } from '../lib/store'
 
 export function Dashboard({ justCreated, onViewPage, onSignOut }: { justCreated: boolean; onViewPage: () => void; onSignOut: () => void }) {
   const { host, line, tickets, dispatch, now } = useStore()
@@ -85,15 +86,20 @@ export function Dashboard({ justCreated, onViewPage, onSignOut }: { justCreated:
           {waiting === 0 && !pendingDone ? (
             <EmptyLine url={url} slug={host.slug} onShared={() => setShareNote(true)} hostFirst={firstName(host.name)} />
           ) : (
-            <ol className="mt-6 space-y-3" aria-label="People in line, oldest first">
-              {visible.map((t, i) =>
-                i === 0 ? (
-                  <NextUp key={t.id} t={t} now={now} onReach={() => dispatch({ type: 'set', id: t.id, state: 'reached' })} onDone={() => done(t)} />
-                ) : (
-                  <Row key={t.id} t={t} place={i + 1} now={now} />
-                ),
+            <>
+              {visible[0] && (
+                <div className="mt-6">
+                  <NextUp key={visible[0].id} t={visible[0]} now={now} onReach={() => dispatch({ type: 'set', id: visible[0].id, state: 'reached' })} onDone={() => done(visible[0])} />
+                </div>
               )}
-            </ol>
+              <QueueTable
+                tickets={visible.slice(1)}
+                now={now}
+                startAt={2}
+                onReach={(t) => dispatch({ type: 'set', id: t.id, state: 'reached' })}
+                rowProps={(t) => ({ className: fresh(t) ? 'row-in' : '', 'data-tid': t.id, style: { viewTransitionName: vt(t.id) } })}
+              />
+            </>
           )}
 
           <TicketColors />
@@ -114,7 +120,7 @@ function NextUp({ t, now, onReach, onDone }: { t: LineTicket; now: number; onRea
   const reached = t.state === 'reached'
   const [note, setNote] = useState(false)
   return (
-    <li className={`${fresh(t) ? 'row-in' : ''} list-none`} data-tid={t.id} style={{ viewTransitionName: vt(t.id) }}>
+    <div className={fresh(t) ? 'row-in' : ''} data-tid={t.id} style={{ viewTransitionName: vt(t.id) }}>
       <TicketShell
         label={`Next up, ticket ${String(t.number).padStart(3, '0')}`}
         top={
@@ -126,9 +132,11 @@ function NextUp({ t, now, onReach, onDone }: { t: LineTicket; now: number; onRea
             <p className="display mt-4 text-[30px] leading-[1] [text-wrap:balance]">{t.topic}</p>
             <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-body-sm opacity-85">
               <span className="font-semibold">{t.name}</span>
-              {t.link && (
-                <a href={t.link} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:no-underline">{t.link.replace(/^https?:\/\//, '')}</a>
-              )}
+              {t.link && (safeHref(t.link) ? (
+                <a href={safeHref(t.link)!} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:no-underline">{t.link.replace(/^https?:\/\//, '')}</a>
+              ) : (
+                <span>{t.link}</span>
+              ))}
               <span>{t.contact.type} {maskContact(t.contact.type, t.contact.value)}</span>
             </p>
           </>
@@ -160,33 +168,7 @@ function NextUp({ t, now, onReach, onDone }: { t: LineTicket; now: number; onRea
         }
         stubPadding="px-6 pt-5 pb-5"
       />
-    </li>
-  );
-}
-
-function Row({ t, place, now }: { t: LineTicket; place: number; now: number }) {
-  return (
-    <li className={`${fresh(t) ? 'row-in' : ''} list-none`} data-tid={t.id} style={{ viewTransitionName: vt(t.id) }}>
-      <TicketRow
-        stub={<span className="display text-[22px] leading-none opacity-50" aria-label={`${place} in line, ticket ${t.number}`}>{String(t.number).padStart(3, '0')}</span>}
-      >
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 px-5 py-4">
-          <div className="min-w-0">
-            <p className="text-[16px] font-medium leading-snug">{t.topic}</p>
-            <p className="mt-1 flex min-w-0 items-center gap-x-4 text-body-sm text-secondary">
-              <span className="shrink-0">{t.name}</span>
-              {t.link && (
-                <a href={t.link} target="_blank" rel="noreferrer" className="min-w-0 [overflow-wrap:anywhere] underline underline-offset-2 hover:no-underline">{t.link.replace(/^https?:\/\//, '')}</a>
-              )}
-            </p>
-          </div>
-          <div className="text-right text-body-sm leading-snug text-secondary">
-            <p className="tabular-nums">{waitedText(t.createdAt, now)}</p>
-            <p>{t.contact.type}</p>
-          </div>
-        </div>
-      </TicketRow>
-    </li>
+    </div>
   );
 }
 

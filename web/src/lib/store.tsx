@@ -239,6 +239,15 @@ export function waitedText(createdAt: number, now = Date.now()) {
   return `${h} h ${m % 60} min`
 }
 
+export function safeHref(l: string): string | null {
+  try {
+    const u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(l) ? l : `https://${l}`)
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : null
+  } catch {
+    return null
+  }
+}
+
 export function maskContact(type: ContactType, v: string) {
   if (type === 'Email' || type === 'Telegram') return v
   const digits = v.replace(/[^\d+]/g, '')
