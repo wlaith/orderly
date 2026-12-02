@@ -54,23 +54,22 @@ export function Dashboard({ justCreated, onViewPage, onSignOut }: { justCreated:
 
       <main id="main" className="container-page flex-1 py-10 sm:py-14">
         <div>
-          <h1 className="text-poster text-ink" aria-live="polite">
-            {waiting === 0 ? 'No one waiting' : `${waiting} ${waiting === 1 ? 'person' : 'people'} waiting`}
-          </h1>
+          <div className="flex flex-col gap-0 lg:flex-row lg:gap-6 lg:items-baseline lg:justify-between">
+            <h1 className="text-poster text-ink" aria-live="polite">
+              {waiting === 0 ? 'No one waiting' : `${waiting} ${waiting === 1 ? 'person' : 'people'} waiting`}
+            </h1>
 
-          {/* Link */}
-          <section aria-label="Your link" className="card link-bar mt-6 p-2 pl-5">
-            <div className="flex flex-col gap-3 py-2 sm:flex-row sm:items-center sm:justify-between">
-              <p className="min-w-0 [overflow-wrap:anywhere] text-[19px] font-medium tracking-[-0.2px]">
-                <span className="text-secondary">{LINK_HOST}</span>
-                {host.slug}
-              </p>
-              <div className="flex shrink-0 gap-2 pr-1">
-                <CopyButton text={url} />
-                <ShareButton url={url} title={`Get in ${firstName(host.name)}'s line`} onFallback={() => setShareNote(true)} />
+            {/* Link */}
+            <section aria-label="Your link" className="card link-bar -mt-1 min-w-0 !p-0 lg:mt-0 lg:!p-2 lg:!pl-5 lg:shrink-0">
+              <div className="flex items-center gap-0 py-2">
+                <p className="min-w-0 [overflow-wrap:anywhere] text-[19px] font-medium leading-none tracking-[-0.2px]">
+                  <span className="text-secondary">{LINK_HOST}</span>
+                  {host.slug}
+                </p>
+                <CopyButton text={url} iconOnly />
               </div>
-            </div>
-          </section>
+            </section>
+          </div>
           <div className="mt-3 min-h-[20px] text-body-sm">
             {shareNote ? (
               <StatusLine tone="success">Link copied. Paste it wherever people usually message you.</StatusLine>

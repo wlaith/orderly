@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { Button } from './Button'
 
-export function CopyButton({ text, label = 'Copy link', variant = 'quiet', className = '' }: { text: string; label?: string; variant?: 'primary' | 'quiet'; className?: string }) {
+export function CopyButton({ text, label = 'Copy link', variant = 'quiet', className = '', iconOnly = false }: { text: string; label?: string; variant?: 'primary' | 'quiet'; className?: string; iconOnly?: boolean }) {
   const [done, setDone] = useState(false)
+  const size = iconOnly ? 20 : 14
   return (
     <Button
       variant={variant}
-      className={`min-w-[120px] ${className}`}
+      className={iconOnly ? `!px-1.5 [&_span]:flex [&_span]:leading-none [&_svg]:block ${className}` : `min-w-[120px] ${className}`}
+      aria-label={iconOnly ? (done ? 'Link copied' : label) : undefined}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text)
@@ -21,18 +23,18 @@ export function CopyButton({ text, label = 'Copy link', variant = 'quiet', class
       <span className="inline-flex items-center gap-1.5">
         {done ? (
           <>
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="pop">
-              <path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true" className="pop">
+              <path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" strokeWidth={iconOnly ? 1.8 : 2.2} strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            Copied
+            {!iconOnly && 'Copied'}
           </>
         ) : (
           <>
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <rect x="5" y="5" width="8.5" height="8.5" rx="2" stroke="currentColor" strokeWidth="1.6" />
-              <path d="M10.5 3.2V3a1.5 1.5 0 0 0-1.5-1.5H3.5A1.5 1.5 0 0 0 2 3v5.5A1.5 1.5 0 0 0 3.5 10h.2" stroke="currentColor" strokeWidth="1.6" />
+            <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="5" y="5" width="8.5" height="8.5" rx="2" stroke="currentColor" strokeWidth={iconOnly ? 1.2 : 1.6} />
+              <path d="M10.5 3.2V3a1.5 1.5 0 0 0-1.5-1.5H3.5A1.5 1.5 0 0 0 2 3v5.5A1.5 1.5 0 0 0 3.5 10h.2" stroke="currentColor" strokeWidth={iconOnly ? 1.2 : 1.6} />
             </svg>
-            {label}
+            {!iconOnly && label}
           </>
         )}
       </span>
