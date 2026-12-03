@@ -32,6 +32,7 @@ type Action =
   | { type: 'signOut' }
   | { type: 'take'; ticket: NewTicket; mine: boolean }
   | { type: 'set'; id: string; state: TicketState }
+  | { type: 'doneMany'; ids: string[] }
 
 interface Store {
   signedIn: boolean
@@ -166,6 +167,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         await loadTicket(r.token)
         return r.token
       })()
+    } else if (a.type === 'doneMany') {
+      const ids = new Set(a.ids)
+      setMine((l) => l.filter((x) => !ids.has(x.id)))
+      void fetch('/api/tickets/done', json({ ids: a.ids.map(Number) })).then(refreshLine)
     } else if (a.type === 'set') {
       const t = mine.find((x) => x.id === a.id)
       if (a.state === 'reached' && t && me) {

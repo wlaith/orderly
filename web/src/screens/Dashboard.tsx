@@ -15,26 +15,36 @@ import { firstName, maskContact, safeHref, useStore, waitedText, type LineTicket
 
 export function Dashboard({ justCreated, onViewPage, onSignOut }: { justCreated: boolean; onViewPage: () => void; onSignOut: () => void }) {
   const { host, line, tickets, dispatch, now } = useStore()
-  const [pendingDone, setPendingDone] = useState<{ id: string; name: string; until: number } | null>(null)
+  const [pendingDone, setPendingDone] = useState<{ ids: string[]; label: string; until: number } | null>(null)
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
   const [shareNote, setShareNote] = useState(false)
   const timer = useRef<number | undefined>(undefined)
 
   if (!host) return null
   const url = `${window.location.origin}/${host.slug}`
 
-  const visible = line.filter((t) => t.id !== pendingDone?.id)
+  const closing = new Set(pendingDone?.ids)
+  const visible = line.filter((t) => !closing.has(t.id))
   const waiting = visible.length
+  const queue = visible.slice(1)
+  const picked = new Set(queue.filter((t) => selected.has(t.id)).map((t) => t.id))
 
-  const done = (t: LineTicket) => {
-    const el = document.querySelector<HTMLElement>(`[data-tid="${t.id}"]`)
-    if (el) el.style.viewTransitionName = 'tk-leaving'
+  // Closes tickets from anywhere in the line, one or many, behind a single undo.
+  const closeTickets = (ts: LineTicket[]) => {
+    if (ts.length === 0) return
+    for (const t of ts) {
+      const el = document.querySelector<HTMLElement>(`[data-tid="${t.id}"]`)
+      if (el) el.style.viewTransitionName = 'tk-leaving'
+    }
     haptic(14)
+    const ids = ts.map((t) => t.id)
     withViewTransition(() => {
-      if (pendingDone) dispatch({ type: 'set', id: pendingDone.id, state: 'done' })
+      if (pendingDone) dispatch({ type: 'doneMany', ids: pendingDone.ids })
       window.clearTimeout(timer.current)
-      setPendingDone({ id: t.id, name: firstName(t.name), until: Date.now() + 5000 })
+      setSelected(new Set())
+      setPendingDone({ ids, label: ts.length === 1 ? `${firstName(ts[0].name)}'s ticket` : `${ts.length} tickets`, until: Date.now() + 5000 })
       timer.current = window.setTimeout(() => {
-        dispatch({ type: 'set', id: t.id, state: 'done' })
+        dispatch({ type: 'doneMany', ids })
         setPendingDone(null)
       }, 5000)
     }, { kind: 'line' })
@@ -43,6 +53,8 @@ export function Dashboard({ justCreated, onViewPage, onSignOut }: { justCreated:
     window.clearTimeout(timer.current)
     withViewTransition(() => setPendingDone(null), { kind: 'line' })
   }
+  const toggle = (t: LineTicket) => setSelected((s) => { const n = new Set(s); if (!n.delete(t.id)) n.add(t.id); return n })
+  const toggleAll = () => setSelected(picked.size === queue.length ? new Set() : new Set(queue.map((t) => t.id)))
 
   return (
     <div className="flex min-h-dvh flex-col bg-canvas">
@@ -80,7 +92,7 @@ export function Dashboard({ justCreated, onViewPage, onSignOut }: { justCreated:
           </div>
 
           {/* Undo bar sits where the closed ticket was */}
-          {pendingDone && <UndoBar name={pendingDone.name} until={pendingDone.until} onUndo={undo} />}
+          {pendingDone && <UndoBar label={pendingDone.label} until={pendingDone.until} onUndo={undo} />}
 
           {/* Line */}
           {waiting === 0 && !pendingDone ? (
@@ -89,14 +101,20 @@ export function Dashboard({ justCreated, onViewPage, onSignOut }: { justCreated:
             <>
               {visible[0] && (
                 <div className="mt-6">
-                  <NextUp key={visible[0].id} t={visible[0]} now={now} onReach={() => dispatch({ type: 'set', id: visible[0].id, state: 'reached' })} onDone={() => done(visible[0])} />
+                  <NextUp key={visible[0].id} t={visible[0]} now={now} onReach={() => dispatch({ type: 'set', id: visible[0].id, state: 'reached' })} onDone={() => closeTickets([visible[0]])} />
                 </div>
               )}
               <QueueTable
-                tickets={visible.slice(1)}
+                tickets={queue}
                 now={now}
                 startAt={2}
                 onReach={(t) => dispatch({ type: 'set', id: t.id, state: 'reached' })}
+                onDone={(t) => closeTickets([t])}
+                selected={picked}
+                onToggle={toggle}
+                onToggleAll={toggleAll}
+                onCloseSelected={() => closeTickets(queue.filter((t) => picked.has(t.id)))}
+                onClearSelection={() => setSelected(new Set())}
                 rowProps={(t) => ({ className: fresh(t) ? 'row-in' : '', 'data-tid': t.id, style: { viewTransitionName: vt(t.id) } })}
               />
             </>
@@ -172,7 +190,7 @@ function NextUp({ t, now, onReach, onDone }: { t: LineTicket; now: number; onRea
   );
 }
 
-function UndoBar({ name, until, onUndo }: { name: string; until: number; onUndo: () => void }) {
+function UndoBar({ label, until, onUndo }: { label: string; until: number; onUndo: () => void }) {
   const [left, setLeft] = useState(Math.ceil((until - Date.now()) / 1000))
   useEffect(() => {
     const t = setInterval(() => setLeft(Math.max(0, Math.ceil((until - Date.now()) / 1000))), 250)
@@ -180,7 +198,7 @@ function UndoBar({ name, until, onUndo }: { name: string; until: number; onUndo:
   }, [until])
   return (
     <div style={{ viewTransitionName: 'undo-bar' }} className="undo-toast row-in mt-6 flex items-center justify-between gap-3 rounded-[var(--r-card)] bg-strong px-5 py-3 text-on-strong" role="status">
-      <p className="text-[15px]">Closed {name}'s ticket.</p>
+      <p className="text-[15px]">Closed {label}.</p>
       <button type="button" onClick={onUndo} className="undo-btn inline-flex min-h-touch items-center gap-2 rounded-[var(--r-btn)] bg-accent px-4 text-[15px] font-medium text-on-accent hover:bg-accent-deep">
         <Icon name="undo" size={16} bare />
         Undo

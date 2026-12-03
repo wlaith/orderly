@@ -24,6 +24,7 @@ const P: Record<string, ReactNode> = {
   play: <path d="M8 5.6v12.8a.8.8 0 0 0 1.2.7l10-6.4a.8.8 0 0 0 0-1.4l-10-6.4A.8.8 0 0 0 8 5.6z" />,
   arrowRight: <path d="M4.5 12h14.2M13.4 6.6 18.8 12l-5.4 5.4" />,
   hand: <path d="M9 11V5.2a1.6 1.6 0 0 1 3.2 0V10m0-.6V4.4a1.6 1.6 0 0 1 3.2 0v5.4m0-3.2a1.6 1.6 0 0 1 3.2 0V14a6.6 6.6 0 0 1-6.6 6.6h-.6a6.5 6.5 0 0 1-5.1-2.5L4 14.4a1.6 1.6 0 0 1 2.4-2.1L9 14.6" />,
+  dots: (<><circle cx="5.5" cy="12" r="1.5" fill="currentColor" /><circle cx="12" cy="12" r="1.5" fill="currentColor" /><circle cx="18.5" cy="12" r="1.5" fill="currentColor" /></>),
   xmark: <path d="m6.5 6.5 11 11M17.5 6.5l-11 11" />,
   google: (<><circle cx="12" cy="8.5" r="3.6" /><path d="M4.8 20c.5-3.6 3.3-5.6 7.2-5.6s6.7 2 7.2 5.6" /></>),
 }

@@ -1,23 +1,33 @@
 import type { CSSProperties } from 'react'
 import { Icon, CONTACT_ICON } from './Icon'
+import { Menu } from './Menu'
 import { safeHref, waitedText, type LineTicket } from '../lib/store'
 
 const GRID =
-  "grid grid-cols-[32px_minmax(0,1fr)_auto] gap-x-4 [grid-template-areas:'no_person_waited'_'._about_about'_'._action_action'] " +
-  "sm:grid-cols-[40px_minmax(0,1fr)_minmax(0,1.25fr)_96px_132px] sm:items-center sm:[grid-template-areas:'no_person_about_waited_action']"
+  "grid grid-cols-[20px_32px_minmax(0,1fr)_auto] gap-x-3 [grid-template-areas:'pick_no_person_waited'_'._._about_about'_'._._action_action'] " +
+  "sm:grid-cols-[20px_40px_minmax(0,1fr)_minmax(0,1.25fr)_96px_172px] sm:gap-x-4 sm:items-center sm:[grid-template-areas:'pick_no_person_about_waited_action']"
+const BOX = 'size-4 cursor-pointer rounded-xs accent-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 
 const pad = (n: number) => String(n).padStart(3, '0')
 const bareLink = (l: string) => l.replace(/^https?:\/\//, '').replace(/\/$/, '')
 
 
-export function QueueTable({ tickets, now, startAt, onReach, rowProps }: {
+export function QueueTable({ tickets, now, startAt, onReach, onDone, selected, onToggle, onToggleAll, onCloseSelected, onClearSelection, rowProps }: {
   tickets: LineTicket[]
   now: number
   startAt: number
   onReach: (t: LineTicket) => void
+  onDone: (t: LineTicket) => void
+  selected: ReadonlySet<string>
+  onToggle: (t: LineTicket) => void
+  onToggleAll: () => void
+  onCloseSelected: () => void
+  onClearSelection: () => void
   rowProps?: (t: LineTicket) => { className?: string; style?: CSSProperties; 'data-tid'?: string }
 }) {
   if (tickets.length === 0) return null
+  const picked = tickets.filter((t) => selected.has(t.id)).length
+  const all = picked === tickets.length
   return (
     <section aria-labelledby="queue-title" className="mt-12">
       <div className="mb-3 flex items-center gap-2">
@@ -25,11 +35,26 @@ export function QueueTable({ tickets, now, startAt, onReach, rowProps }: {
         <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-xs bg-wash px-1.5 font-mono text-[12px] tabular-nums leading-none text-secondary" aria-label={`${tickets.length} ${tickets.length === 1 ? 'person' : 'people'}`}>
           {tickets.length}
         </span>
+        {picked > 0 && (
+          <div className="fade-in ml-auto flex items-center gap-4" role="status">
+            <span className="text-[13px] leading-5 text-secondary">{picked} selected</span>
+            <button type="button" onClick={onClearSelection} className="min-h-touch rounded-xs text-[14px] font-medium leading-6 text-secondary underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              Clear
+            </button>
+            <button type="button" onClick={onCloseSelected} className="btn btn-secondary inline-flex min-h-touch items-center gap-2 px-4 text-[14px] font-medium leading-6 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <Icon name="circleCheck" size={16} bare />
+              Close {picked}
+            </button>
+          </div>
+        )}
       </div>
 
       <div role="table" aria-labelledby="queue-title" aria-rowcount={tickets.length + 1} className="overflow-hidden rounded-md bg-surface shadow-[inset_0_0_0_1px_rgb(var(--c-line))]">
         <div role="rowgroup" className="max-sm:sr-only">
           <div role="row" className={`${GRID} h-9 border-b border-line bg-canvas/60 px-5 text-[12px] font-medium leading-4 text-secondary`}>
+            <span role="columnheader" className="[grid-area:pick]">
+              <input type="checkbox" className={BOX} checked={all} ref={(el) => { if (el) el.indeterminate = picked > 0 && !all }} onChange={onToggleAll} aria-label="Select everyone in the queue" />
+            </span>
             <span role="columnheader" className="[grid-area:no]">No.</span>
             <span role="columnheader" className="[grid-area:person]">Person</span>
             <span role="columnheader" className="[grid-area:about]">About</span>
@@ -42,7 +67,7 @@ export function QueueTable({ tickets, now, startAt, onReach, rowProps }: {
           {tickets.map((t, i) => {
             const { className = '', ...rest } = rowProps?.(t) ?? {}
             return (
-              <QueueRow key={t.id} t={t} place={startAt + i} now={now} onReach={() => onReach(t)} className={className} {...rest} />
+              <QueueRow key={t.id} t={t} place={startAt + i} now={now} onReach={() => onReach(t)} onDone={() => onDone(t)} picked={selected.has(t.id)} onToggle={() => onToggle(t)} className={className} {...rest} />
             )
           })}
         </div>
@@ -51,13 +76,17 @@ export function QueueTable({ tickets, now, startAt, onReach, rowProps }: {
   )
 }
 
-function QueueRow({ t, place, now, onReach, className, ...rest }: {
-  t: LineTicket; place: number; now: number; onReach: () => void; className: string; style?: CSSProperties; 'data-tid'?: string
+function QueueRow({ t, place, now, onReach, onDone, picked, onToggle, className, ...rest }: {
+  t: LineTicket; place: number; now: number; onReach: () => void; onDone: () => void; picked: boolean; onToggle: () => void; className: string; style?: CSSProperties; 'data-tid'?: string
 }) {
   const reached = t.state === 'reached'
   const waited = waitedText(t.createdAt, now)
   return (
-    <div role="row" aria-label={`${place} in line, ${t.name}`} className={`${GRID} gap-y-1.5 transition-colors duration-150 hover:bg-ink/[0.025] px-5 py-4 sm:min-h-[72px] sm:py-3 ${className}`} {...rest}>
+    <div role="row" aria-label={`${place} in line, ${t.name}`} className={`${GRID} gap-y-1.5 transition-colors duration-150 hover:bg-ink/[0.025] ${picked ? 'bg-ink/[0.03]' : ''} px-5 py-4 sm:min-h-[72px] sm:py-3 ${className}`} {...rest}>
+      <span role="cell" className="pt-0.5 [grid-area:pick] sm:pt-0">
+        <input type="checkbox" className={BOX} checked={picked} onChange={onToggle} aria-label={`Select ${t.name}`} />
+      </span>
+
       <span role="cell" className="pt-px font-mono text-[13px] leading-5 tabular-nums text-secondary [grid-area:no] sm:pt-0">
         {pad(t.number)}
       </span>
@@ -84,19 +113,29 @@ function QueueRow({ t, place, now, onReach, className, ...rest }: {
         <span className="sr-only">Waited </span>{waited}
       </span>
 
-      <div role="cell" className="flex [grid-area:action] sm:justify-end">
-        <button
-          type="button"
-          onClick={onReach}
-          className={`inline-flex rounded-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent min-h-touch items-center gap-1.5 whitespace-nowrap text-[14px] font-medium leading-6 underline-offset-4 hover:underline max-sm:-mb-2.5 ${reached ? 'text-secondary' : 'text-link'}`}
-          aria-label={reached ? `Reach ${t.name} again on ${t.contact.type}` : `Reach ${t.name} on ${t.contact.type}`}
-        >
-          {reached ? (
-            <><Icon name="check" size={16} bare className="text-success" />Reached</>
-          ) : (
-            <><Icon name={CONTACT_ICON[t.contact.type]} size={16} bare /><span>Reach<span className="sm:hidden"> on {t.contact.type}</span></span></>
+      <div role="cell" className="flex items-center justify-end gap-2 [grid-area:action] max-sm:-mb-2.5">
+        {reached && (
+          <span className="inline-flex items-center gap-1.5 text-[14px] font-medium leading-6 text-secondary">
+            <Icon name="check" size={16} bare className="text-success" />Reached
+          </span>
+        )}
+        <Menu
+          label={`Actions for ${t.name}`}
+          items={[
+            { label: reached ? `Reach again on ${t.contact.type}` : `Reach on ${t.contact.type}`, icon: CONTACT_ICON[t.contact.type], onSelect: onReach },
+            { label: 'Done', icon: 'circleCheck', onSelect: onDone },
+          ]}
+          trigger={({ ref, open, props }) => (
+            <button
+              ref={ref}
+              type="button"
+              {...props}
+              className={`inline-grid size-11 place-items-center rounded-full text-secondary hover:bg-ink/[0.05] hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${open ? 'bg-ink/[0.05] text-ink' : ''}`}
+            >
+              <Icon name="dots" size={20} bare />
+            </button>
           )}
-        </button>
+        />
       </div>
     </div>
   )
