@@ -1,8 +1,26 @@
 {
-  "name": "doorin",
-  "private": true,
+  "name": "orderly",
+  "description": "A virtual queue for a single host: share one link, visitors take a ticket and watch their place live.",
   "version": "0.1.0",
+  "private": true,
   "license": "Apache-2.0",
+  "author": "Laith Alwazani",
+  "homepage": "https://github.com/wlaith/orderly#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wlaith/orderly.git"
+  },
+  "bugs": {
+    "url": "https://github.com/wlaith/orderly/issues"
+  },
+  "keywords": [
+    "queue",
+    "virtual-queue",
+    "waiting-list",
+    "express",
+    "sqlite",
+    "react"
+  ],
   "type": "module",
   "engines": {
     "node": ">=24"
@@ -12,7 +30,20 @@
     "build": "tsc",
     "build:web": "npm --prefix web ci && npm --prefix web run build",
     "start": "node dist/server.js",
-    "test": "node --import tsx --test test/*.test.ts"
+    "test": "node --import tsx --test test/*.test.ts",
+    "lint": "oxlint src test scripts && npm --prefix web run lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit -p tsconfig.check.json",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
+    "prepare": "husky || true"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx}": [
+      "prettier --write",
+      "oxlint"
+    ],
+    "*.{json,md,yml,yaml,css,html}": "prettier --write"
   },
   "dependencies": {
     "arctic": "^3.7.0",
@@ -21,10 +52,16 @@
     "nodemailer": "^10.6.1"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@types/better-sqlite3": "^9.6.0",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.6",
     "@types/nodemailer": "^8.0.2",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3",
+    "oxlint": "^1.96.0",
+    "prettier": "^3.10.2",
     "tsx": "^4.20.0",
     "typescript": "^7.0.2"
   }

@@ -1,0 +1,9 @@
+title = "Orderly gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Known placeholders"
+paths = ['''\.env\.example$''', '''package-lock\.json$''']
+regexes = ['''dev-only-secret-change-me''']
