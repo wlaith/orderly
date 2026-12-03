@@ -4,8 +4,8 @@ import { Menu } from './Menu'
 import { safeHref, waitedText, type LineTicket } from '../lib/store'
 
 const GRID =
-  "grid grid-cols-[20px_32px_minmax(0,1fr)_auto] gap-x-3 [grid-template-areas:'pick_no_person_waited'_'._._about_about'_'._._action_action'] " +
-  "sm:grid-cols-[20px_40px_minmax(0,1fr)_minmax(0,1.25fr)_96px_172px] sm:gap-x-4 sm:items-center sm:[grid-template-areas:'pick_no_person_about_waited_action']"
+  "grid grid-cols-[20px_minmax(0,1fr)_auto] gap-x-3 [grid-template-areas:'pick_person_waited'_'._about_about'_'._action_action'] " +
+  "sm:grid-cols-[20px_minmax(0,1fr)_minmax(0,1.25fr)_96px_132px] sm:gap-x-4 sm:items-center sm:[grid-template-areas:'pick_person_about_waited_action']"
 const BOX = 'size-4 cursor-pointer rounded-xs accent-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 
 const pad = (n: number) => String(n).padStart(3, '0')
@@ -55,7 +55,6 @@ export function QueueTable({ tickets, now, startAt, onReach, onDone, selected, o
             <span role="columnheader" className="[grid-area:pick]">
               <input type="checkbox" className={BOX} checked={all} ref={(el) => { if (el) el.indeterminate = picked > 0 && !all }} onChange={onToggleAll} aria-label="Select everyone in the queue" />
             </span>
-            <span role="columnheader" className="[grid-area:no]">No.</span>
             <span role="columnheader" className="[grid-area:person]">Person</span>
             <span role="columnheader" className="[grid-area:about]">About</span>
             <span role="columnheader" className="text-right [grid-area:waited]">Waited</span>
@@ -87,20 +86,17 @@ function QueueRow({ t, place, now, onReach, onDone, picked, onToggle, className,
         <input type="checkbox" className={BOX} checked={picked} onChange={onToggle} aria-label={`Select ${t.name}`} />
       </span>
 
-      <span role="cell" className="pt-px font-mono text-[13px] leading-5 tabular-nums text-secondary [grid-area:no] sm:pt-0">
-        {pad(t.number)}
-      </span>
-
       <div role="cell" className="min-w-0 [grid-area:person]">
         <p className="truncate text-[14px] font-semibold leading-5 text-ink">{t.name}</p>
         <p className="mt-0.5 flex min-w-0 items-center gap-2 text-[13px] leading-5 text-secondary max-sm:hidden">
-          <ContactLabel t={t} />
+          <span className="shrink-0 font-mono text-[12px] tabular-nums"><span className="sr-only">Ticket number </span>No. {pad(t.number)}</span>
           {t.link && <TicketLink href={t.link} />}
         </p>
       </div>
 
       <p role="cell" title={t.topic} className="min-w-0 text-[14px] leading-6 text-ink [grid-area:about] max-sm:leading-5 sm:line-clamp-2 sm:[overflow-wrap:anywhere]">
         {t.topic}
+        <span className="mt-0.5 block font-mono text-[12px] leading-4 tabular-nums text-secondary sm:hidden"><span className="sr-only">Ticket number </span>No. {pad(t.number)}</span>
         {/* On mobile the person cell is one line, so the link moves under the topic; the contact app is named on the button */}
         {t.link && (
           <span className="mt-1 flex min-w-0 text-[13px] leading-5 sm:hidden">
@@ -138,15 +134,6 @@ function QueueRow({ t, place, now, onReach, onDone, picked, onToggle, className,
         />
       </div>
     </div>
-  )
-}
-
-function ContactLabel({ t }: { t: LineTicket }) {
-  return (
-    <span className="inline-flex shrink-0 items-center gap-1">
-      <Icon name={CONTACT_ICON[t.contact.type]} size={13} bare />
-      {t.contact.type}
-    </span>
   )
 }
 
