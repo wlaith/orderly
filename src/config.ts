@@ -1,4 +1,4 @@
-const env = process.env
+const env = process.env;
 
 export const config = {
   port: Number(env.PORT ?? 3000),
@@ -14,11 +14,14 @@ export const config = {
   trustProxy: env.TRUST_PROXY === '1',
   smtpUrl: env.SMTP_URL ?? '',
   emailFrom: env.EMAIL_FROM ?? '',
-}
+};
 
 if (config.production) {
-  if (config.sessionSecret.length < 32) throw new Error('SESSION_SECRET must be at least 32 characters in production. Generate one with: openssl rand -hex 32')
-  if (config.devLogin) throw new Error('DEV_LOGIN=1 is not allowed in production.')
+  if (config.sessionSecret.length < 32)
+    throw new Error(
+      'SESSION_SECRET must be at least 32 characters in production. Generate one with: openssl rand -hex 32',
+    );
+  if (config.devLogin) throw new Error('DEV_LOGIN=1 is not allowed in production.');
 } else if (!config.sessionSecret) {
-  config.sessionSecret = 'dev-only-secret-change-me'
+  config.sessionSecret = 'dev-only-secret-change-me';
 }

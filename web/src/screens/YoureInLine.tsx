@@ -1,97 +1,128 @@
-import { nav } from '../lib/router'
-import { useEffect, useRef, useState } from 'react'
-import { AppHeader, PlaceChip } from '../components/AppHeader'
-import { Button } from '../components/Button'
-import { StatusLine } from '../components/StatusLine'
-import { usePresets } from '../accent'
-import { Icon } from '../components/Icon'
-import { PRESETS, Ticket, ordinal, type PresetKey, type TicketProps, type TicketStatus } from '../components/Ticket'
-import { THEME } from '../theme'
-import { withViewTransition } from '../lib/motion'
-import type { MouseEvent } from 'react'
-
+import { nav } from '../lib/router';
+import { useEffect, useRef, useState } from 'react';
+import { AppHeader, PlaceChip } from '../components/AppHeader';
+import { Button } from '../components/Button';
+import { StatusLine } from '../components/StatusLine';
+import { usePresets } from '../accent';
+import { Icon } from '../components/Icon';
+import {
+  PRESETS,
+  Ticket,
+  ordinal,
+  type PresetKey,
+  type TicketProps,
+  type TicketStatus,
+} from '../components/Ticket';
+import { THEME } from '../theme';
+import { withViewTransition } from '../lib/motion';
+import type { MouseEvent } from 'react';
 
 export interface YoureInLineProps {
-  ticket: Omit<TicketProps, 'preset' | 'issueKey' | 'movedUp' | 'status'>
-  status: TicketStatus
-  movedUp?: boolean
-  stale?: boolean
-  issueKey?: number
-  onLeave?: () => void
-  onUndoLeave?: () => void
+  ticket: Omit<TicketProps, 'preset' | 'issueKey' | 'movedUp' | 'status'>;
+  status: TicketStatus;
+  movedUp?: boolean;
+  stale?: boolean;
+  issueKey?: number;
+  onLeave?: () => void;
+  onUndoLeave?: () => void;
 }
 
-const STORAGE_KEY = `doorin.ticketPreset.${THEME}`
+const STORAGE_KEY = `doorin.ticketPreset.${THEME}`;
 
-export function YoureInLine({ ticket, status, movedUp, stale, issueKey, onLeave, onUndoLeave }: YoureInLineProps) {
-  const presets = usePresets()
+export function YoureInLine({
+  ticket,
+  status,
+  movedUp,
+  stale,
+  issueKey,
+  onLeave,
+  onUndoLeave,
+}: YoureInLineProps) {
+  const presets = usePresets();
   const [preset, setPreset] = useState<PresetKey>(() => {
     try {
-      const v = localStorage.getItem(STORAGE_KEY) as PresetKey | null
-      return v && v in PRESETS ? v : 'a'
+      const v = localStorage.getItem(STORAGE_KEY) as PresetKey | null;
+      return v && v in PRESETS ? v : 'a';
     } catch {
-      return 'a'
+      return 'a';
     }
-  })
+  });
   const choose = (p: PresetKey, e?: MouseEvent) => {
-    if (p === preset) return
-    const tk = document.querySelector<HTMLElement>('.tk-flipper')?.getBoundingClientRect()
-    const origin = e && tk ? { x: e.clientX - tk.left, y: e.clientY - tk.top } : undefined
-    withViewTransition(() => setPreset(p), { origin, kind: 'paper' })
+    if (p === preset) return;
+    const tk = document.querySelector<HTMLElement>('.tk-flipper')?.getBoundingClientRect();
+    const origin = e && tk ? { x: e.clientX - tk.left, y: e.clientY - tk.top } : undefined;
+    withViewTransition(() => setPreset(p), { origin, kind: 'paper' });
     try {
-      localStorage.setItem(STORAGE_KEY, p)
+      localStorage.setItem(STORAGE_KEY, p);
     } catch {
       /* per-viewer convenience only */
     }
-  }
+  };
 
   useEffect(() => {
-    const prev = document.documentElement.style.background
-    document.documentElement.style.background = 'rgb(var(--c-bg))'
+    const prev = document.documentElement.style.background;
+    document.documentElement.style.background = 'rgb(var(--c-bg))';
     return () => {
-      document.documentElement.style.background = prev
-    }
-  }, [])
+      document.documentElement.style.background = prev;
+    };
+  }, []);
 
-  const [announce, setAnnounce] = useState('')
-  const lastPlace = useRef(ticket.place)
-  const lastStatus = useRef(status)
+  const [announce, setAnnounce] = useState('');
+  const lastPlace = useRef(ticket.place);
+  const lastStatus = useRef(status);
   useEffect(() => {
-    if (ticket.place < lastPlace.current) setAnnounce(`You moved up. You're ${ordinal(ticket.place)} in line.`)
+    if (ticket.place < lastPlace.current)
+      setAnnounce(`You moved up. You're ${ordinal(ticket.place)} in line.`);
     if (status !== lastStatus.current) {
-      if (status === 'reaching') setAnnounce(`${ticket.host.first} is reaching out on ${ticket.contact.type}.`)
-      if (status === 'done') setAnnounce(`${ticket.host.first} closed your ticket.`)
+      if (status === 'reaching')
+        setAnnounce(`${ticket.host.first} is reaching out on ${ticket.contact.type}.`);
+      if (status === 'done') setAnnounce(`${ticket.host.first} closed your ticket.`);
     }
-    lastPlace.current = ticket.place
-    lastStatus.current = status
-  }, [ticket.place, status, ticket.host.first, ticket.contact.type])
+    lastPlace.current = ticket.place;
+    lastStatus.current = status;
+  }, [ticket.place, status, ticket.host.first, ticket.contact.type]);
 
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(`${window.location.origin}/t/${nav.token ?? ''}`)
+      await navigator.clipboard.writeText(`${window.location.origin}/t/${nav.token ?? ''}`);
     } catch {
       /* clipboard can be refused; still confirm the intent visually below */
     }
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   const reachLine =
     status === 'reaching'
       ? `${ticket.host.first} is reaching out on ${ticket.contact.type} now. Check your messages.`
       : status === 'done'
         ? `${ticket.host.first} closed your ticket. Thanks for waiting.`
-        : `${ticket.host.first} will message you on ${ticket.contact.type}. Keep this link to check your place.`
+        : `${ticket.host.first} will message you on ${ticket.contact.type}. Keep this link to check your place.`;
 
   return (
     <div className="flex min-h-dvh flex-col bg-surface-warm">
       <AppHeader
-        width={380}
         right={
           <PlaceChip
-            text={status === 'reaching' ? 'Reaching you now' : status === 'done' ? 'Done' : status === 'left' ? 'Left the line' : ticket.place === 1 ? "You're next" : `You're ${ordinal(ticket.place)}`}
-            tone={status === 'reaching' ? 'active' : status === 'done' || status === 'left' ? 'muted' : 'normal'}
+            text={
+              status === 'reaching'
+                ? 'Reaching you now'
+                : status === 'done'
+                  ? 'Done'
+                  : status === 'left'
+                    ? 'Left the line'
+                    : ticket.place === 1
+                      ? "You're next"
+                      : `You're ${ordinal(ticket.place)}`
+            }
+            tone={
+              status === 'reaching'
+                ? 'active'
+                : status === 'done' || status === 'left'
+                  ? 'muted'
+                  : 'normal'
+            }
           />
         }
       />
@@ -99,7 +130,7 @@ export function YoureInLine({ ticket, status, movedUp, stale, issueKey, onLeave,
         {announce}
       </p>
 
-      <main className="container-app flex flex-1 flex-col items-center py-8 sm:py-14">
+      <main id="main" className="container-page flex flex-1 flex-col items-center py-8 sm:py-14">
         <h1 className="sr-only">Your ticket</h1>
 
         <Ticket {...ticket} status={status} movedUp={movedUp} preset={preset} issueKey={issueKey} />
@@ -116,9 +147,13 @@ export function YoureInLine({ ticket, status, movedUp, stale, issueKey, onLeave,
           )}
 
           {/* Ticket colour */}
-          <div role="radiogroup" aria-label="Ticket colour" className="flex items-center justify-center gap-1">
+          <div
+            role="radiogroup"
+            aria-label="Ticket colour"
+            className="flex items-center justify-center gap-1"
+          >
             {(Object.keys(presets) as PresetKey[]).map((k) => {
-              const on = k === preset
+              const on = k === preset;
               return (
                 <button
                   key={k}
@@ -131,16 +166,34 @@ export function YoureInLine({ ticket, status, movedUp, stale, issueKey, onLeave,
                 >
                   <span
                     className={`grid h-7 w-7 place-items-center rounded-full transition-transform duration-200 group-hover:scale-110 ${on ? 'scale-110' : ''}`}
-                    style={{ background: presets[k].paper, boxShadow: on ? '0 0 0 2px rgb(var(--c-bg)), 0 0 0 4px rgb(var(--c-ink))' : 'inset 0 0 0 1px rgb(var(--c-line))', borderRadius: 'var(--r-chip)' }}
+                    style={{
+                      background: presets[k].paper,
+                      boxShadow: on
+                        ? '0 0 0 2px rgb(var(--c-bg)), 0 0 0 4px rgb(var(--c-ink))'
+                        : 'inset 0 0 0 1px rgb(var(--c-line))',
+                      borderRadius: 'var(--r-chip)',
+                    }}
                   >
                     {on && (
-                      <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                        <path d="M3 8.5l3.2 3L13 4.5" stroke={presets[k].ink} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                      <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M3 8.5l3.2 3L13 4.5"
+                          stroke={presets[k].ink}
+                          strokeWidth="2.4"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
                       </svg>
                     )}
                   </span>
                 </button>
-              )
+              );
             })}
             <span className="ml-2 w-14 text-body-sm text-secondary" aria-hidden="true">
               {presets[preset].name}

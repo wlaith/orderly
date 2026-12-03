@@ -1,0 +1,9 @@
+node_modules
+dist
+web/dist
+data
+public
+package-lock.json
+web/package-lock.json
+CHANGELOG.md
+.release-please-manifest.json

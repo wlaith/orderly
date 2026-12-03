@@ -1,3 +1,4 @@
+# Forks: change `app`, `BASE_URL` and the Litestream bucket path (litestream.yml) before deploying.
 app = "orderly-line"
 primary_region = "fra"
 
