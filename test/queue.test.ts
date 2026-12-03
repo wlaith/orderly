@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { contactError, reachUrl } from '../src/contact.js'
 import { openDb } from '../src/db.js'
-import { blankOldContacts, closeTicket, lineOf, placeOf, takeTicket, ticketByToken, waitingCount } from '../src/queue.js'
+import { blankOldContacts, closeTicket, closeTickets, lineOf, placeOf, takeTicket, ticketByToken, waitingCount } from '../src/queue.js'
 import { normalizeSlug, slugError } from '../src/slug.js'
 
 function setup() {
@@ -66,4 +66,15 @@ test('contact checks and reach links', () => {
   assert.equal(reachUrl('whatsapp', '+962 79 123 4512', 'Hi there'), 'https://wa.me/962791234512?text=Hi%20there')
   assert.equal(reachUrl('phone', '+962 79 123 4512', ''), 'tel:+962791234512')
   assert.equal(reachUrl('signal', '+962 79 123 4512', ''), 'https://signal.me/#p/+962791234512')
+})
+
+test('closing several tickets at once works from anywhere in the line and stays within the host', () => {
+  const { db, hostId, take } = setup()
+  const otherId = Number(db.prepare("insert into hosts (name, slug) values ('Sam', 'sam')").run().lastInsertRowid)
+  const foreign = ticketByToken(db, takeTicket(db, otherId, { name: 'z', topic: 'hi', link: null, kind: 'email', contact: 'z@x.co' }))!
+  const [a, b, c, d] = [take('a'), take('b'), take('c'), take('d')]
+  closeTicket(db, a.id, 'left')
+  assert.equal(closeTickets(db, hostId, [a.id, b.id, d.id, foreign.id], 'done'), 2)
+  assert.deepEqual(lineOf(db, hostId).map((t) => t.id), [c.id])
+  assert.equal(waitingCount(db, otherId), 1)
 })

@@ -49,6 +49,17 @@ export function closeTicket(db: Db, id: number, status: 'done' | 'left'): boolea
   return db.prepare("update tickets set status = ?, closed_at = datetime('now') where id = ? and status = 'waiting'").run(status, id).changes > 0
 }
 
+export function closeTickets(db: Db, hostId: number, ids: number[], status: 'done' | 'left'): number {
+  const stmt = db.prepare("update tickets set status = ?, closed_at = datetime('now') where id = ? and host_id = ? and status = 'waiting'")
+  let n = 0
+  db.exec('begin')
+  try {
+    for (const id of ids) n += stmt.run(status, id, hostId).changes as number
+    db.exec('commit')
+  } catch (e) { db.exec('rollback'); throw e }
+  return n
+}
+
 export function blankOldContacts(db: Db): number {
   return db.prepare("update tickets set contact = '', name = '' where closed_at < datetime('now', '-30 days') and contact != ''").run().changes
 }

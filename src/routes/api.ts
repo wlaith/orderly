@@ -1,7 +1,7 @@
 import { Router, type NextFunction, type Request, type Response } from 'express'
 import { KIND_LABEL, contactError, isKind, linkError, normalizeContact, normalizeLink, type Kind } from '../contact.js'
 import type { Db } from '../db.js'
-import { closeTicket, hostById, hostBySlug, lineOf, markReached, numberOf, placeOf, rejoinTicket, takeTicket, ticketByToken, ticketForHost, waitingCount, type Host, type Ticket } from '../queue.js'
+import { closeTicket, closeTickets, hostById, hostBySlug, lineOf, markReached, numberOf, placeOf, rejoinTicket, takeTicket, ticketByToken, ticketForHost, waitingCount, type Host, type Ticket } from '../queue.js'
 import { rateLimiter } from '../ratelimit.js'
 import { clearCookie, hostIdOf, readCookie, startSession } from '../session.js'
 import { normalizeSlug, slugError } from '../slug.js'
@@ -88,6 +88,14 @@ export function apiRoutes(db: Db): Router {
     const t = ticketForHost(db, Number(req.params.id), me(req).id)
     if (t) closeTicket(db, t.id, 'done')
     res.status(204).end()
+  })
+
+  r.post('/tickets/done', needHost, (req, res) => {
+    const ids: unknown = req.body?.ids
+    if (!Array.isArray(ids) || ids.length === 0 || ids.length > 500 || !ids.every((i) => Number.isInteger(i) && i > 0)) {
+      return void res.status(400).json({ error: 'Pick the tickets to close.' })
+    }
+    res.json({ closed: closeTickets(db, me(req).id, ids as number[], 'done') })
   })
 
   r.get('/hosts/:slug', (req, res) => {

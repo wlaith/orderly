@@ -40,6 +40,16 @@ test('host makes a link, visitor takes a ticket, host finishes it', async () => 
     const after = (await (await fetch(`${base}/api/line`, { headers: { cookie: host } })).json()) as { tickets: unknown[] }
     assert.equal(after.tickets.length, 0)
 
+    for (const n of ['A', 'B', 'C']) await post('/api/hosts/omar/tickets', { topic: `Topic ${n}`, name: n, kind: 'email', contact: `${n.toLowerCase()}@x.co` })
+    const three = (await (await fetch(`${base}/api/line`, { headers: { cookie: host } })).json()) as { tickets: { id: string }[] }
+    assert.equal((await post('/api/tickets/done', { ids: [] }, host)).status, 400)
+    assert.equal((await post('/api/tickets/done', { ids: [three.tickets[1].id] }, host)).status, 400)
+    assert.equal((await post('/api/tickets/done', { ids: [Number(three.tickets[1].id), Number(three.tickets[2].id)] })).status, 401)
+    const bulk = await post('/api/tickets/done', { ids: [Number(three.tickets[1].id), Number(three.tickets[2].id)] }, host)
+    assert.deepEqual(await bulk.json(), { closed: 2 })
+    const left = (await (await fetch(`${base}/api/line`, { headers: { cookie: host } })).json()) as { tickets: { id: string }[] }
+    assert.deepEqual(left.tickets.map((t) => t.id), [three.tickets[0].id])
+
     assert.equal((await post('/api/me/ticket-colors', { color: 'red', ink: null }, host)).status, 400)
     assert.equal((await post('/api/me/ticket-colors', { color: '#0071e3', ink: '#ffffff' }, host)).status, 200)
     const page = (await (await fetch(`${base}/api/hosts/omar`)).json()) as { host: { ticketColor: string; ticketInk: string } }
