@@ -17,7 +17,7 @@ const base =
 
 const variants: Record<Variant, string> = {
   primary: 'btn btn-primary px-4',
-  secondary: 'btn btn-primary px-4',
+  secondary: 'btn btn-secondary px-4',
   quiet: 'btn btn-quiet px-5',
   ghost: 'btn btn-ghost px-3',
 }

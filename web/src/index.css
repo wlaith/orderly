@@ -82,6 +82,10 @@
   .btn-primary:enabled:hover { background: var(--btn-hover-bg); color: var(--btn-hover-ink); box-shadow: var(--btn-hover-ring); }
   .btn-primary:disabled { background: var(--btn-dis-bg); color: var(--btn-dis-ink); box-shadow: var(--btn-dis-ring); }
 
+  .btn-secondary { background: transparent; color: rgb(var(--c-ink)); box-shadow: inset 0 0 0 1px rgb(var(--c-ink) / 0.3); }
+  .btn-secondary:enabled:hover { background: rgb(var(--c-ink) / 0.05); }
+  .btn-secondary:disabled { color: rgb(var(--c-ink) / 0.4); box-shadow: inset 0 0 0 1px rgb(var(--c-ink) / 0.15); }
+
   .btn-quiet { background: var(--q-bg); color: var(--q-ink); box-shadow: var(--q-ring); border-radius: var(--q-radius); }
   .btn-quiet:enabled:hover { background: var(--q-hover-bg); color: var(--q-hover-ink); box-shadow: var(--q-hover-ring); }
 
