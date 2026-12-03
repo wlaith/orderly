@@ -1,6 +1,6 @@
-import Database from 'better-sqlite3'
-import { mkdirSync } from 'node:fs'
-import { dirname } from 'node:path'
+import Database from 'better-sqlite3';
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
 
 const SCHEMA = `
 create table if not exists hosts (
@@ -37,18 +37,21 @@ create table if not exists tickets (
   closed_at     text
 );
 create index if not exists tickets_line on tickets (host_id, status, id);
-`
+`;
 
-export type Db = Database.Database
+export type Db = Database.Database;
 
 export function openDb(path: string): Db {
-  if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true })
-  const db = new Database(path)
-  db.pragma('journal_mode = WAL')
-  db.pragma('foreign_keys = ON')
-  db.exec(SCHEMA)
-  const cols = new Set((db.prepare('pragma table_info(hosts)').all() as { name: string }[]).map((c) => c.name))
-  for (const c of ['ticket_color', 'ticket_ink', 'email']) if (!cols.has(c)) db.exec(`alter table hosts add column ${c} text`)
-  db.exec('create unique index if not exists hosts_email on hosts (email)')
-  return db
+  if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
+  const db = new Database(path);
+  db.pragma('journal_mode = WAL');
+  db.pragma('foreign_keys = ON');
+  db.exec(SCHEMA);
+  const cols = new Set(
+    (db.prepare('pragma table_info(hosts)').all() as { name: string }[]).map((c) => c.name),
+  );
+  for (const c of ['ticket_color', 'ticket_ink', 'email'])
+    if (!cols.has(c)) db.exec(`alter table hosts add column ${c} text`);
+  db.exec('create unique index if not exists hosts_email on hosts (email)');
+  return db;
 }
