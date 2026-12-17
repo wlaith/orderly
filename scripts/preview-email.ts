@@ -22,10 +22,11 @@ const ticket = {
 
 // The mark is served by the app; point at the file on disk so the preview works offline.
 const mark = fileURLToPath(new URL('../public/email/mark.png', import.meta.url));
-const html = newTicketEmail(host, ticket, { number: 12, place: 4 }).html.replace(
-  `${config.baseUrl}/static/email/mark.png`,
-  `file://${mark}`,
-);
+const html = newTicketEmail(host, ticket, {
+  number: 12,
+  place: 4,
+  unsubscribe: `${config.baseUrl}/unsubscribe/preview`,
+}).html.replace(`${config.baseUrl}/static/email/mark.png`, `file://${mark}`);
 
 const file = '/tmp/orderly-email-preview.html';
 writeFileSync(file, html);

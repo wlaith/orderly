@@ -34,7 +34,11 @@ const ordinal = (n: number) => {
 const pad3 = (n: number) => String(n).padStart(3, '0');
 const first = (name: string) => name.trim().split(/\s+/)[0];
 
-export function newTicketEmail(host: Host, t: Ticket, n: { number: number; place: number }) {
+export function newTicketEmail(
+  host: Host,
+  t: Ticket,
+  n: { number: number; place: number; unsubscribe: string },
+) {
   const paper = host.ticket_color ?? '#FF4D2E';
   const ink = host.ticket_ink ?? INK;
   const soft = mix(paper, ink, 0.8); // labels, secondary lines
@@ -152,7 +156,7 @@ export function newTicketEmail(host: Host, t: Ticket, n: { number: number; place
 
       <tr><td style="padding:32px 4px 0">
         <div style="border-top:1px solid ${LINE};font-size:0;line-height:0">&nbsp;</div>
-        <p style="margin:16px 0 0;font-family:${SANS};font-size:13px;line-height:19px;color:${INK_2}">You get this when someone takes a ticket at <a href="${esc(lineUrl)}" style="color:${INK_2};text-decoration:underline">${esc(lineUrl.replace(/^https?:\/\//, ''))}</a>.</p>
+        <p style="margin:16px 0 0;font-family:${SANS};font-size:13px;line-height:19px;color:${INK_2}">You get this when someone takes a ticket at <a href="${esc(lineUrl)}" style="color:${INK_2};text-decoration:underline">${esc(lineUrl.replace(/^https?:\/\//, ''))}</a>. <a href="${esc(n.unsubscribe)}" style="color:${INK_2};text-decoration:underline">Unsubscribe</a>.</p>
       </td></tr>
     </table>
   </td></tr>
@@ -170,6 +174,8 @@ export function newTicketEmail(host: Host, t: Ticket, n: { number: number; place
     `Reach them on ${kind}: ${contact}`,
     '',
     `Open your line: ${dashboard}`,
+    '',
+    `Unsubscribe: ${n.unsubscribe}`,
   ].join('\n');
 
   return { subject, text, html };

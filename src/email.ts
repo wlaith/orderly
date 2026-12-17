@@ -2,6 +2,7 @@ import nodemailer, { type SendMailOptions, type Transporter } from 'nodemailer';
 import { config } from './config.js';
 import type { Host, Ticket } from './queue.js';
 import { newTicketEmail } from './ticketEmail.js';
+import { unsubscribeUrl, wantsTicketEmails } from './unsubscribe.js';
 
 let transport: Transporter | undefined;
 
@@ -23,7 +24,7 @@ export async function sendSignInLink(to: string, link: string): Promise<void> {
   });
 }
 
-const send = (mail: Pick<SendMailOptions, 'to' | 'subject' | 'text' | 'html'>) => {
+const send = (mail: Pick<SendMailOptions, 'to' | 'subject' | 'text' | 'html' | 'headers'>) => {
   transport ??= nodemailer.createTransport(config.smtpUrl);
   return transport.sendMail({ from: config.emailFrom, ...mail });
 };
@@ -34,9 +35,18 @@ export async function notifyNewTicket(
   t: Ticket,
   n: { number: number; place: number },
 ): Promise<void> {
-  if (!host.email || !emailConfigured()) return;
+  if (!host.email || !wantsTicketEmails(host) || !emailConfigured()) return;
+  const unsubscribe = unsubscribeUrl(host.id);
   try {
-    await send({ to: host.email, ...newTicketEmail(host, t, n) });
+    await send({
+      to: host.email,
+      ...newTicketEmail(host, t, { ...n, unsubscribe }),
+      // RFC 8058 one-click, which Gmail and Yahoo require of bulk-style mail.
+      headers: {
+        'List-Unsubscribe': `<${unsubscribe}>`,
+        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+      },
+    });
   } catch (err) {
     console.error('New-ticket email failed:', err);
   }

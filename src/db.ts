@@ -50,7 +50,7 @@ export function openDb(path: string): Db {
   const cols = new Set(
     (db.prepare('pragma table_info(hosts)').all() as { name: string }[]).map((c) => c.name),
   );
-  for (const c of ['ticket_color', 'ticket_ink', 'email'])
+  for (const c of ['ticket_color', 'ticket_ink', 'email', 'ticket_emails_off_at'])
     if (!cols.has(c)) db.exec(`alter table hosts add column ${c} text`);
   db.exec('create unique index if not exists hosts_email on hosts (email)');
   return db;

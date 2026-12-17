@@ -11,6 +11,7 @@ export interface Host {
   slug: string;
   ticket_color: string | null;
   ticket_ink: string | null;
+  ticket_emails_off_at: string | null;
 }
 export interface Ticket {
   id: number;

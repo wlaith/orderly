@@ -5,6 +5,7 @@ import { config } from './config.js';
 import type { Db } from './db.js';
 import { apiRoutes } from './routes/api.js';
 import { authRoutes } from './routes/auth.js';
+import { unsubscribeRoutes } from './routes/unsubscribe.js';
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
@@ -33,6 +34,7 @@ export function createApp(db: Db) {
   app.use(express.json({ limit: '20kb' }));
 
   app.use(authRoutes(db));
+  app.use(unsubscribeRoutes(db));
   app.use('/api', apiRoutes(db));
 
   app.get(['/', '/new', '/dashboard', '/t/:token', '/:slug'], (_req, res, next) => {
