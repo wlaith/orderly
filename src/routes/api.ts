@@ -31,6 +31,7 @@ import { rateLimiter } from '../ratelimit.js';
 import { clearCookie, hostIdOf, readCookie, startSession } from '../session.js';
 import { normalizeSlug, slugError } from '../slug.js';
 import { turnstileOk } from '../turnstile.js';
+import { setTicketEmails, wantsTicketEmails } from '../unsubscribe.js';
 import type { Pending } from './auth.js';
 
 type HostReq = Request & { me: Host };
@@ -60,6 +61,12 @@ const hostJson = (h: Host) => ({
   ticketColor: h.ticket_color,
   ticketInk: h.ticket_ink,
 });
+// Only ever sent to the host themselves: hostJson is also served to visitors.
+const ownHostJson = (h: Host) => ({
+  ...hostJson(h),
+  email: h.email ?? '',
+  ticketEmails: wantsTicketEmails(h),
+});
 
 function colour(v: unknown): string | null | undefined {
   if (v === null || v === '') return null;
@@ -84,7 +91,7 @@ export function apiRoutes(db: Db): Router {
     const host = id ? hostById(db, id) : undefined;
     const pending = readCookie<Pending>(req, 'pending');
     res.json({
-      host: host ? hostJson(host) : null,
+      host: host ? ownHostJson(host) : null,
       pending: !host && pending ? { name: pending.name ?? '' } : null,
     });
   });
@@ -124,6 +131,13 @@ export function apiRoutes(db: Db): Router {
     res.json({ ok: true });
   });
 
+  r.post('/me/ticket-emails', needHost, (req, res) => {
+    if (typeof req.body.on !== 'boolean')
+      return void res.status(400).json({ error: 'Say whether to turn emails on or off.' });
+    setTicketEmails(db, me(req).id, req.body.on);
+    res.json({ ok: true });
+  });
+
   r.post('/me/ticket-colors', needHost, (req, res) => {
     const color = colour(req.body.color),
       ink = colour(req.body.ink);
@@ -134,12 +148,12 @@ export function apiRoutes(db: Db): Router {
       ink,
       me(req).id,
     );
-    res.json({ host: hostJson({ ...me(req), ticket_color: color, ticket_ink: ink }) });
+    res.json({ host: ownHostJson({ ...me(req), ticket_color: color, ticket_ink: ink }) });
   });
 
   r.get('/line', needHost, (req, res) => {
     res.json({
-      host: hostJson(me(req)),
+      host: ownHostJson(me(req)),
       tickets: lineOf(db, me(req).id).map((t) => ticketJson(db, t)),
     });
   });

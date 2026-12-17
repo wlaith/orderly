@@ -122,3 +122,33 @@ test('the email carries the unsubscribe link in html and text', () => {
   assert.ok(mail.html.includes(`href="${url}"`));
   assert.ok(mail.text.includes(url));
 });
+
+test('the dashboard toggle needs a session and a boolean', async () => {
+  const { id, base, server, offAt } = setup();
+  try {
+    const post = (body: unknown, cookie = '') =>
+      fetch(`${base}/api/me/ticket-emails`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', cookie },
+        body: JSON.stringify(body),
+      });
+    assert.equal((await post({ on: false })).status, 401);
+    const cookie = `session=${encodeURIComponent(sign({ h: id }, 60))}`;
+    assert.equal((await post({ on: 'no' }, cookie)).status, 400);
+    assert.equal((await post({ on: false }, cookie)).status, 200);
+    assert.ok(offAt());
+    const me = (await (await fetch(`${base}/api/me`, { headers: { cookie } })).json()) as {
+      host: { ticketEmails: boolean; email: string };
+    };
+    assert.equal(me.host.ticketEmails, false);
+    assert.equal(me.host.email, 'omar@example.com');
+    assert.equal((await post({ on: true }, cookie)).status, 200);
+    assert.equal(offAt(), null);
+
+    // The host's address is never served on the public line.
+    const pub = await (await fetch(`${base}/api/hosts/omar`)).text();
+    assert.ok(!pub.includes('omar@example.com'));
+  } finally {
+    server.close();
+  }
+});

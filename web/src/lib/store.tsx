@@ -19,6 +19,7 @@ export interface Host {
   topic: string;
   ticketColor?: string | null;
   ticketInk?: string | null;
+  ticketEmails?: boolean;
 }
 
 export type TicketState = 'waiting' | 'reached' | 'done' | 'left';
@@ -58,6 +59,7 @@ interface Store {
   missing: boolean;
   reloadMe: () => Promise<void>;
   setTicketColors: (c: { color: string | null; ink: string | null }) => void;
+  setTicketEmails: (on: boolean) => void;
 }
 
 const Ctx = createContext<Store | null>(null);
@@ -196,6 +198,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }, 400);
   }, []);
 
+  const setTicketEmails = useCallback(async (on: boolean) => {
+    setMe((m) => (m ? { ...m, ticketEmails: on } : m));
+    const res = await api('/api/me/ticket-emails', json({ on }));
+    if (!res) setMe((m) => (m ? { ...m, ticketEmails: !on } : m)); // the save failed: show the truth
+  }, []);
+
   const refreshLine = useCallback(async () => {
     const r = await api<{ tickets: LineTicket[] }>('/api/line');
     if (r) setMine(r.tickets);
@@ -305,6 +313,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       missing,
       reloadMe,
       setTicketColors,
+      setTicketEmails,
     }),
     [
       me,
@@ -319,6 +328,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       missing,
       reloadMe,
       setTicketColors,
+      setTicketEmails,
     ],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

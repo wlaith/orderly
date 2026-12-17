@@ -8,6 +8,7 @@ import { QueueTable } from '../components/QueueTable';
 import { CopyButton, ShareButton } from '../components/CopyButton';
 
 import { StatusLine } from '../components/StatusLine';
+import { EmailAlerts } from '../components/EmailAlerts';
 import { TicketColors } from '../components/TicketColors';
 import { LINK_HOST } from '../lib/slug';
 import { withViewTransition, haptic } from '../lib/motion';
@@ -185,6 +186,7 @@ export function Dashboard({
           )}
 
           <TicketColors />
+          <EmailAlerts />
         </div>
       </main>
     </div>
