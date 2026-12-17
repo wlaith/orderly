@@ -1,5 +1,7 @@
-import nodemailer, { type Transporter } from 'nodemailer';
+import nodemailer, { type SendMailOptions, type Transporter } from 'nodemailer';
 import { config } from './config.js';
+import type { Host, Ticket } from './queue.js';
+import { newTicketEmail } from './ticketEmail.js';
 
 let transport: Transporter | undefined;
 
@@ -19,4 +21,23 @@ export async function sendSignInLink(to: string, link: string): Promise<void> {
     subject: 'Your Orderly sign-in link',
     text: `Sign in to Orderly:\n\n${link}\n\nThe link works once and expires in 15 minutes. If you did not ask for it, ignore this email.`,
   });
+}
+
+const send = (mail: Pick<SendMailOptions, 'to' | 'subject' | 'text' | 'html'>) => {
+  transport ??= nodemailer.createTransport(config.smtpUrl);
+  return transport.sendMail({ from: config.emailFrom, ...mail });
+};
+
+/** Tells the host someone took a ticket. Best effort: never throws. */
+export async function notifyNewTicket(
+  host: Host,
+  t: Ticket,
+  n: { number: number; place: number },
+): Promise<void> {
+  if (!host.email || !emailConfigured()) return;
+  try {
+    await send({ to: host.email, ...newTicketEmail(host, t, n) });
+  } catch (err) {
+    console.error('New-ticket email failed:', err);
+  }
 }

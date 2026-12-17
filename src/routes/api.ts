@@ -26,6 +26,7 @@ import {
   type Host,
   type Ticket,
 } from '../queue.js';
+import { notifyNewTicket } from '../email.js';
 import { rateLimiter } from '../ratelimit.js';
 import { clearCookie, hostIdOf, readCookie, startSession } from '../session.js';
 import { normalizeSlug, slugError } from '../slug.js';
@@ -199,15 +200,20 @@ export function apiRoutes(db: Db): Router {
       return void res
         .status(429)
         .json({ error: 'Too many tickets from this connection. Try again in a few minutes.' });
-    res.json({
-      token: takeTicket(db, host.id, {
-        name,
-        topic,
-        link: normalizeLink(link),
-        kind,
-        contact: normalizeContact(kind, contact),
-      }),
+    const token = takeTicket(db, host.id, {
+      name,
+      topic,
+      link: normalizeLink(link),
+      kind,
+      contact: normalizeContact(kind, contact),
     });
+    const ticket = ticketByToken(db, token);
+    if (ticket)
+      void notifyNewTicket(host, ticket, {
+        number: numberOf(db, ticket),
+        place: placeOf(db, ticket),
+      });
+    res.json({ token });
   });
 
   // The token in the link is the only credential.

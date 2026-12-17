@@ -5,6 +5,7 @@ import type { Kind } from './contact.js';
 export interface Host {
   id: number;
   google_sub: string | null;
+  email: string | null;
   name: string;
   about: string;
   slug: string;
